@@ -1,28 +1,39 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import React, { useEffect } from 'react';
+import { Provider } from 'react-redux';
+import { NavigationContainer } from '@react-navigation/native';
+import { ActivityIndicator, View } from 'react-native';
+import { useAppDispatch, useAppSelector } from './core/store/hook';
+import { checkToken } from './core/store/slices/auth/authThunks';
+import AppNavigator from './core/navigations/app-navigation';
+import { persistor, store } from './core/store';
+import { LoadingComponent } from './core/components';
+import { PersistGate } from 'redux-persist/integration/react';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+function Root() {
+  const dispatch = useAppDispatch();
+  const { loading } = useAppSelector((state) => state.auth);
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+  useEffect(() => {
+    dispatch(checkToken());
+  }, [dispatch]);
 
-  return (
-    <View style={styles.container}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <NewAppScreen templateFileName="App.tsx" />
-    </View>
-  );
+  if (loading) {
+    return (
+      <LoadingComponent />
+    );
+  }
+
+  return <AppNavigator />;
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;
+export default function App() {
+  return (
+    <Provider store={store}>
+      <PersistGate loading={null} persistor={persistor}>
+        <NavigationContainer>
+          <Root />
+        </NavigationContainer>
+      </PersistGate>
+    </Provider>
+  );
+}
